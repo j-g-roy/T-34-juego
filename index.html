@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
@@ -17,6 +17,7 @@
   }
   #game { position: fixed; inset: 0; }
   canvas { display: block; }
+
 
   #topbar {
     position: fixed; top: 0; left: 0; right: 0;
@@ -46,6 +47,7 @@
   #wave { font-size: 15px; font-weight: bold; letter-spacing: 1px; }
   #score { font-size: 22px; font-weight: bold; color: #ffd75e; }
 
+
   #reloadwrap {
     position: fixed; left: 50%; transform: translateX(-50%);
     bottom: 18px; width: 34vw; max-width: 220px; height: 8px;
@@ -57,6 +59,7 @@
     height: 100%; width: 100%;
     background: linear-gradient(90deg, #ffd75e, #ff9a3c);
   }
+
 
   #joy {
     position: fixed; width: 130px; height: 130px; border-radius: 50%;
@@ -73,6 +76,7 @@
     border: 2px solid rgba(200,255,160,0.6);
   }
 
+
   #fire {
     position: fixed; right: 18px; bottom: 24px;
     width: 96px; height: 96px; border-radius: 50%;
@@ -85,6 +89,7 @@
     text-shadow: 0 2px 3px rgba(0,0,0,0.5);
   }
   #fire.cool { filter: grayscale(0.7) brightness(0.6); }
+
 
   #reticle {
     position: fixed; display: none; width: 34px; height: 34px; margin: -17px 0 0 -17px;
@@ -101,6 +106,7 @@
   #reticle.lock { border-color: #ff3b2f; transform: scale(1.25); }
   #reticle.lock::after { background: #ff3b2f; }
 
+
   #msg {
     position: fixed; top: 26%; left: 50%; transform: translate(-50%,-50%);
     color: #ffe9a8; font-size: 26px; font-weight: bold;
@@ -110,6 +116,7 @@
     z-index: 20; white-space: nowrap; padding: 0 16px;
   }
   #msg.show { opacity: 1; }
+
 
   .screen {
     position: fixed; inset: 0; z-index: 30;
@@ -162,11 +169,13 @@
   .stats { font-size: 15px; line-height: 2; margin-bottom: 22px; color: #cfe3ac; }
   .stats span { color: #ffd75e; font-weight: bold; font-size: 20px; }
 
+
   #flash {
     position: fixed; inset: 0; background: #ff2a00;
     opacity: 0; pointer-events: none; z-index: 9;
     transition: opacity 0.12s;
   }
+
 
   /* --- Pantalla de dificultad --- */
   #difficultyScreen {
@@ -233,6 +242,7 @@
     letter-spacing: 0.3px;
   }
 
+
   /* --- Intro dramática --- */
   #introScreen { background: #000; z-index: 35; }
   #introText {
@@ -262,6 +272,7 @@
     text-shadow: 0 0 20px rgba(255,180,60,0.6);
   }
 
+
   /* --- Victoria --- */
   #victoryScreen .title {
     color: #ffd75e;
@@ -290,7 +301,9 @@
 </head>
 <body>
 
+
 <div id="game"></div>
+
 
 <div id="topbar">
   <div id="hpwrap">
@@ -304,13 +317,16 @@
   </div>
 </div>
 
+
 <div id="reloadwrap"><div id="reloadbar"></div></div>
+
 
 <div id="joy"><div id="joyknob"></div></div>
 <div id="fire">FUEGO</div>
 <div id="reticle"></div>
 <div id="msg"></div>
 <div id="flash"></div>
+
 
 <div class="screen" id="startScreen">
   <div class="title">T&#8209;34</div>
@@ -325,15 +341,18 @@
   </div>
 </div>
 
+
 <div class="screen hidden" id="difficultyScreen">
   <div class="diff-title">Escoge tu nivel de dificultad</div>
   <div class="diff-subtitle">Camarada, la Madre Patria observa</div>
   <div class="diff-list" id="diffList"></div>
 </div>
 
+
 <div class="screen hidden" id="introScreen">
   <div id="introText"></div>
 </div>
+
 
 <div class="screen hidden" id="deadScreen">
   <div class="title" style="color:#e05a3a;text-shadow:0 0 30px rgba(220,70,40,0.6),0 6px 0 #3a1a12;">DESTRUIDO</div>
@@ -344,6 +363,7 @@
   <button class="btn" id="restartBtn">Reintentar</button>
   <button class="btn secondary" id="deadChangeDiffBtn">Cambiar dificultad</button>
 </div>
+
 
 <div class="screen hidden" id="victoryScreen">
   <div class="title">¡VICTORIA!</div>
@@ -357,22 +377,27 @@
   <button class="btn secondary" id="victoryChangeDiffBtn">Cambiar dificultad</button>
 </div>
 
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 /* =======================================================================
    T-34/85 — shooter de tanques (versión con dificultad)
    ======================================================================= */
 
+
 const clock = new THREE.Clock();
+
 
 let scene, camera, renderer;
 let player;
 let camYaw = 0, camShake = 0;
 
+
 const enemies   = [];
 const shells    = [];
 const particles = [];
 const pickups   = [];
+
 
 let state = 'menu';          // menu | intro | playing | dead | victory
 let wave = 0, score = 0, waveTimer = 0;
@@ -380,9 +405,11 @@ let pickupTimer = 10;
 let currentDifficulty = 3;
 const WORLD_RADIUS = 170;
 
+
 /* ---------------------------------------------------------------- utils */
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const rand  = (a, b) => a + Math.random() * (b - a);
+
 
 function angleDiff(target, current) {
   let d = (target - current) % (Math.PI * 2);
@@ -392,6 +419,7 @@ function angleDiff(target, current) {
 }
 function lerpAngle(a, b, t) { return a + angleDiff(b, a) * t; }
 function smooth(t) { return 1 - Math.pow(t, 1); }
+
 
 /* ======================================================================
    DIFICULTADES
@@ -464,7 +492,9 @@ const DIFFICULTIES = {
   }
 };
 
+
 function diffCfg() { return DIFFICULTIES[currentDifficulty]; }
+
 
 /* ------------------------------------------------------- configuración de tanques */
 const TANK_CONFIGS = {
@@ -530,6 +560,7 @@ const TANK_CONFIGS = {
   }
 };
 
+
 const ENEMY_STATS = {
   panzer3: { hp: 32,  speed: 6.0, dmg: 6,  reload: 3.8, range: 58, points: 100, hitRadius: 3.0 },
   panzer4: { hp: 48,  speed: 5.2, dmg: 9,  reload: 3.5, range: 64, points: 150, hitRadius: 3.2 },
@@ -538,7 +569,9 @@ const ENEMY_STATS = {
   maus:    { hp: 450, speed: 2.8, dmg: 26, reload: 4.2, range: 75, points: 5000, hitRadius: 5.2 }
 };
 
+
 const PLAYER_STATS = { hp: 120, speed: 15, dmg: 30, reload: 2.1 };
+
 
 /* ======================================================================
    CONSTRUCCIÓN DE MODELOS
@@ -550,8 +583,10 @@ function buildTank(cfg) {
   const trackMat = new THREE.MeshLambertMaterial({ color: 0x141414 });
   const accentMat= new THREE.MeshLambertMaterial({ color: new THREE.Color(cfg.color).multiplyScalar(0.7) });
 
+
   const W = cfg.hull.w, H = cfg.hull.h, L = cfg.hull.l;
   const hullY = H * 0.78;
+
 
   const trackH = H * 0.92;
   const trackGeo = new THREE.BoxGeometry(cfg.track.w, trackH, L * 0.98);
@@ -561,9 +596,11 @@ function buildTank(cfg) {
   trackR.position.x = cfg.track.spread;
   group.add(trackL, trackR);
 
+
   const hull = new THREE.Mesh(new THREE.BoxGeometry(W, H, L), bodyMat);
   hull.position.y = hullY;
   group.add(hull);
+
 
   if (cfg.hull.frontSlope > 0.2) {
     const gAngle = cfg.hull.frontSlope;
@@ -575,9 +612,11 @@ function buildTank(cfg) {
     group.add(glacis);
   }
 
+
   const deck = new THREE.Mesh(new THREE.BoxGeometry(W * 0.78, 0.08, L * 0.28), accentMat);
   deck.position.set(0, hullY + H * 0.5 + 0.04, L * 0.28);
   group.add(deck);
+
 
   if (cfg.sideSkirts) {
     const skirtH = H * 0.75;
@@ -589,10 +628,13 @@ function buildTank(cfg) {
     group.add(skirtL, skirtR);
   }
 
+
   const hullTopY = hullY + H * 0.5;
+
 
   const turretGroup = new THREE.Group();
   turretGroup.position.y = hullTopY;
+
 
   if (cfg.turret.shape === 'hex8' || cfg.turret.shape === 'hex6' || cfg.turret.shape === 'hex') {
     const sides = cfg.turret.shape === 'hex8' ? 8 : 6;
@@ -615,9 +657,11 @@ function buildTank(cfg) {
     turretGroup.add(mesh);
   }
 
+
   const mantlet = new THREE.Mesh(new THREE.BoxGeometry(cfg.mantlet.w, cfg.mantlet.h, cfg.mantlet.d), darkMat);
   mantlet.position.set(0, cfg.turret.h * 0.45, -cfg.turret.l / 2 - cfg.mantlet.d * 0.3);
   turretGroup.add(mantlet);
+
 
   const barrelLen = cfg.barrel.len;
   const barrelGeo = new THREE.CylinderGeometry(cfg.barrel.r * cfg.barrel.taper, cfg.barrel.r, barrelLen, 10);
@@ -626,6 +670,7 @@ function buildTank(cfg) {
   barrel.rotation.x = -Math.PI / 2;
   barrel.position.set(0, cfg.turret.h * 0.45, -cfg.turret.l / 2 - cfg.mantlet.d * 0.3 - 0.1);
   turretGroup.add(barrel);
+
 
   if (cfg.barrel.muzzleBrake === 'ball') {
     const mb = new THREE.Mesh(new THREE.SphereGeometry(cfg.barrel.r * 1.7, 8, 6), darkMat);
@@ -641,9 +686,11 @@ function buildTank(cfg) {
     barrel.add(mb2);
   }
 
+
   const muzzle = new THREE.Object3D();
   muzzle.position.set(0, barrelLen, 0);
   barrel.add(muzzle);
+
 
   if (cfg.cupola) {
     const cupola = new THREE.Mesh(
@@ -654,7 +701,9 @@ function buildTank(cfg) {
     turretGroup.add(cupola);
   }
 
+
   group.add(turretGroup);
+
 
   const hpBar = new THREE.Group();
   const bg = new THREE.Mesh(
@@ -672,8 +721,10 @@ function buildTank(cfg) {
   hpBar.renderOrder = 999;
   group.add(hpBar);
 
+
   return { group, turretGroup, barrel, muzzle, hpBar, hpFg: fg, cfg };
 }
+
 
 /* ======================================================================
    ESCENA
@@ -699,23 +750,28 @@ function createGroundTexture() {
   return tex;
 }
 
+
 function initScene() {
   scene = new THREE.Scene();
   scene.background = new THREE.Color(0x9fb6c4);
   scene.fog = new THREE.Fog(0x9fb6c4, 140, 340);
 
+
   camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 1200);
   camera.position.set(0, 8, 16);
+
 
   renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.8));
   renderer.setSize(window.innerWidth, window.innerHeight);
   document.getElementById('game').appendChild(renderer.domElement);
 
+
   scene.add(new THREE.HemisphereLight(0xdfeaf5, 0x4a5a30, 0.95));
   const sun = new THREE.DirectionalLight(0xfff4dd, 0.85);
   sun.position.set(60, 110, 40);
   scene.add(sun);
+
 
   const ground = new THREE.Mesh(
     new THREE.PlaneGeometry(700, 700),
@@ -724,10 +780,12 @@ function initScene() {
   ground.rotation.x = -Math.PI / 2;
   scene.add(ground);
 
+
   const rockMat = new THREE.MeshLambertMaterial({ color: 0x6e6e64 });
   const bushMat = new THREE.MeshLambertMaterial({ color: 0x3d5527 });
   const rockGeo = new THREE.BoxGeometry(1, 1, 1);
   const bushGeo = new THREE.SphereGeometry(1, 6, 4);
+
 
   for (let i = 0; i < 130; i++) {
     const a = Math.random() * Math.PI * 2;
@@ -750,14 +808,17 @@ function initScene() {
     }
   }
 
+
   window.addEventListener('resize', onResize);
 }
+
 
 function onResize() {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
 }
+
 
 /* ======================================================================
    JUGADOR (con multiplicadores de dificultad)
@@ -768,7 +829,9 @@ function createPlayer() {
   model.group.position.set(0, 0, 0);
   scene.add(model.group);
 
+
   const maxHp = Math.round(PLAYER_STATS.hp * d.playerHpMult);
+
 
   player = {
     model,
@@ -788,6 +851,7 @@ function createPlayer() {
   camYaw = 0;
 }
 
+
 /* ======================================================================
    ENEMIGOS (con multiplicadores de dificultad)
    ====================================================================== */
@@ -795,6 +859,7 @@ function spawnEnemy(type) {
   const d = diffCfg();
   const cfg  = TANK_CONFIGS[type];
   const base = ENEMY_STATS[type];
+
 
   const stats = {
     ...base,
@@ -805,17 +870,22 @@ function spawnEnemy(type) {
     points: Math.round(base.points * (0.6 + 0.4 * d.enemyHpMult))
   };
 
+
   const model = buildTank(cfg);
+
 
   let angle = Math.random() * Math.PI * 2;
   let dist  = rand(65, 95);
   if (type === 'maus') dist = 115;
 
+
   let px = clamp(player.group.position.x + Math.cos(angle) * dist, -WORLD_RADIUS, WORLD_RADIUS);
   let pz = clamp(player.group.position.z + Math.sin(angle) * dist, -WORLD_RADIUS, WORLD_RADIUS);
 
+
   model.group.position.set(px, 0, pz);
   scene.add(model.group);
+
 
   const e = {
     type, stats, model, group: model.group,
@@ -829,11 +899,13 @@ function spawnEnemy(type) {
   return e;
 }
 
+
 /* --------------------------------------------------- progresión de oleadas */
 function waveComposition(n) {
   if (n === 10) return ['maus'];
   const d = diffCfg();
   const list = [];
+
 
   if (n <= 4) {
     const baseCount = Math.min(2 + (n - 1), 5);
@@ -854,11 +926,14 @@ function waveComposition(n) {
     }
   }
 
+
   return list;
 }
 
+
 function startWave(n) {
   wave = n;
+
 
   if (n === 10) {
     showMessage('¡MAUS ACORAZADO!', 2600);
@@ -875,8 +950,10 @@ function startWave(n) {
     showMessage('OLEADA ' + n, 1800);
   }
 
+
   updateHUD();
 }
+
 
 /* ======================================================================
    PROYECTILES Y PARTÍCULAS
@@ -885,12 +962,14 @@ const shellGeo = new THREE.SphereGeometry(0.22, 8, 6);
 const shellMatP = new THREE.MeshBasicMaterial({ color: 0xffe08a });
 const shellMatE = new THREE.MeshBasicMaterial({ color: 0xff7a4d });
 
+
 function spawnShell(pos, dir, speed, dmg, owner) {
   const mesh = new THREE.Mesh(shellGeo, owner === 'player' ? shellMatP : shellMatE);
   mesh.position.copy(pos);
   scene.add(mesh);
   shells.push({ mesh, dir: dir.clone().normalize(), speed, dmg, owner, life: 4 });
 }
+
 
 function spawnExplosion(pos, size, color, count = 1) {
   for (let i = 0; i < count; i++) {
@@ -910,6 +989,7 @@ function spawnExplosion(pos, size, color, count = 1) {
   }
 }
 
+
 /* ======================================================================
    PUNTERÍA
    ====================================================================== */
@@ -918,10 +998,12 @@ const _quat   = new THREE.Quaternion();
 const _fwd    = new THREE.Vector3();
 const _tmp    = new THREE.Vector3();
 
+
 function computeAimDir() {
   player.turretGroup.getWorldPosition(_pivot);
   player.turretGroup.getWorldQuaternion(_quat);
   _fwd.set(0, 0, -1).applyQuaternion(_quat);
+
 
   let best = null, bestDot = 0.962;
   for (const e of enemies) {
@@ -934,12 +1016,14 @@ function computeAimDir() {
     if (dot > bestDot) { bestDot = dot; best = e; }
   }
 
+
   const dir = new THREE.Vector3();
   if (best) {
     dir.set(best.group.position.x, best.group.position.y + 1.3, best.group.position.z)
        .sub(_pivot).normalize();
     return { dir, target: best };
   }
+
 
   dir.copy(_fwd);
   const groundDist = 75;
@@ -948,6 +1032,7 @@ function computeAimDir() {
   return { dir, target: null };
 }
 
+
 /* ======================================================================
    DISPAROS
    ====================================================================== */
@@ -955,18 +1040,22 @@ function playerFire() {
   if (state !== 'playing' || !player.alive || player.reload > 0) return;
   player.reload = player.reloadTime;
 
+
   const { dir } = computeAimDir();
   const pos = new THREE.Vector3();
   player.muzzle.getWorldPosition(pos);
+
 
   spawnShell(pos, dir, 105, player.damage, 'player');
   spawnExplosion(pos, 0.8, 0xffcc55, 1);
   camShake = Math.max(camShake, 0.45);
 }
 
+
 function enemyFire(e) {
   const muzzlePos = new THREE.Vector3();
   e.model.muzzle.getWorldPosition(muzzlePos);
+
 
   const target = new THREE.Vector3(
     player.group.position.x,
@@ -974,20 +1063,24 @@ function enemyFire(e) {
     player.group.position.z
   );
 
+
   const dir = target.sub(muzzlePos).normalize();
   const baseSpread = e.type === 'maus'   ? 0.016
                    : e.type === 'tiger2' ? 0.022
                    : e.type === 'tiger1' ? 0.028 : 0.040;
   const spread = baseSpread * diffCfg().enemySpreadMult;
 
+
   dir.x += (Math.random() - 0.5) * spread * 2;
   dir.y += (Math.random() - 0.5) * spread * 1.2;
   dir.z += (Math.random() - 0.5) * spread * 2;
   dir.normalize();
 
+
   spawnShell(muzzlePos, dir, 78, e.stats.dmg, 'enemy');
   spawnExplosion(muzzlePos, 0.7, 0xffaa55, 1);
 }
+
 
 /* ======================================================================
    DAÑO
@@ -1001,18 +1094,22 @@ function damageEnemy(e, dmg, hitPos) {
   if (e.hp <= 0) killEnemy(e);
 }
 
+
 function killEnemy(e) {
   const p = e.group.position.clone();
   p.y = 1.5;
   spawnExplosion(p, 4.5, 0xff8a20, 6);
   spawnExplosion(p, 3.0, 0x333333, 4);
 
+
   score += e.stats.points;
   updateHUD();
+
 
   scene.remove(e.group);
   const idx = enemies.indexOf(e);
   if (idx >= 0) enemies.splice(idx, 1);
+
 
   if (e.type === 'maus') {
     setTimeout(() => {
@@ -1028,25 +1125,31 @@ function killEnemy(e) {
     return;
   }
 
+
   if (enemies.length === 0 && state === 'playing') {
     waveTimer = 2.6;
     showMessage('OLEADA LIMPIADA  +' + e.stats.points, 1800);
   }
 }
 
+
 function damagePlayer(dmg) {
   if (!player.alive) return;
+
 
   const reduced = Math.round(dmg * 0.78);
   player.hp -= reduced;
   camShake = Math.max(camShake, 0.9);
 
+
   const flash = document.getElementById('flash');
   flash.style.opacity = '0.32';
   setTimeout(() => { flash.style.opacity = '0'; }, 110);
 
+
   spawnExplosion(player.group.position.clone().setY(1.8), 1.8, 0xff5522, 2);
   updateHUD();
+
 
   if (player.hp <= 0) {
     player.hp = 0;
@@ -1055,6 +1158,7 @@ function damagePlayer(dmg) {
   }
 }
 
+
 function playerDeath() {
   state = 'dead';
   const p = player.group.position.clone().setY(1.5);
@@ -1062,10 +1166,12 @@ function playerDeath() {
   spawnExplosion(p, 4, 0x222222, 5);
   player.group.visible = false;
 
+
   fireHeld = false;
   joy.active = false;
   joyEl.style.display = 'none';
   reticleEl.style.display = 'none';
+
 
   setTimeout(() => {
     document.getElementById('finalWave').textContent  = Math.max(0, wave - 1);
@@ -1074,15 +1180,18 @@ function playerDeath() {
   }, 700);
 }
 
+
 /* ======================================================================
    ACTUALIZACIÓN: JUGADOR
    ====================================================================== */
 const joy = { active: false, id: null, ox: 0, oy: 0, dx: 0, dy: 0 };
 let fireHeld = false;
 
+
 function updatePlayer(dt) {
   if (!player.alive) return;
   const g = player.group;
+
 
   let throttle = 0, steer = 0;
   if (joy.active) {
@@ -1092,12 +1201,15 @@ function updatePlayer(dt) {
   throttle = clamp(throttle, -1, 1);
   steer    = clamp(steer, -1, 1);
 
+
   const turnRate = 1.55;
   g.rotation.y -= steer * turnRate * dt * (0.35 + 0.65 * Math.abs(throttle));
+
 
   const spd = throttle * PLAYER_STATS.speed;
   g.position.x += -Math.sin(g.rotation.y) * spd * dt;
   g.position.z += -Math.cos(g.rotation.y) * spd * dt;
+
 
   const r = Math.hypot(g.position.x, g.position.z);
   if (r > WORLD_RADIUS) {
@@ -1105,19 +1217,23 @@ function updatePlayer(dt) {
     g.position.z *= WORLD_RADIUS / r;
   }
 
+
   const maxTraverse = 2.6;
   let d = angleDiff(player.turretTargetYaw, player.turretYaw);
   d = clamp(d, -maxTraverse * dt, maxTraverse * dt);
   player.turretYaw += d;
   player.turretGroup.rotation.y = player.turretYaw;
 
+
   const { dir } = computeAimDir();
   const pitch = Math.asin(clamp(dir.y, -1, 1));
   player.barrel.rotation.x = -Math.PI / 2 + pitch;
 
+
   if (player.reload > 0) player.reload -= dt;
   if (fireHeld && player.reload <= 0) playerFire();
 }
+
 
 /* ======================================================================
    ACTUALIZACIÓN: ENEMIGOS
@@ -1126,23 +1242,28 @@ function updateEnemies(dt) {
   for (const e of enemies) {
     const g = e.group;
 
+
     if (e.hitTimer > 0) {
       e.hitTimer -= dt;
       g.position.y = e.hitTimer > 0 ? 0.10 : 0;
     }
+
 
     const dx = player.group.position.x - g.position.x;
     const dz = player.group.position.z - g.position.z;
     const dist = Math.hypot(dx, dz) || 1;
     const dirX = dx / dist, dirZ = dz / dist;
 
+
     const targetYaw = Math.atan2(-dirX, -dirZ);
     g.rotation.y = lerpAngle(g.rotation.y, targetYaw, smooth(Math.pow(0.002, dt)));
+
 
     const ideal = e.stats.range * 0.55;
     let moveDir = 0;
     if (dist > ideal)          moveDir = 1;
     else if (dist < ideal * 0.55) moveDir = -0.75;
+
 
     if (moveDir !== 0 && player.alive) {
       const spd = e.stats.speed * moveDir;
@@ -1155,10 +1276,12 @@ function updateEnemies(dt) {
       }
     }
 
+
     const turretSpeed = e.type === 'maus' ? 0.010 : 0.020;
     const turretTarget = Math.atan2(-dirX, -dirZ) - g.rotation.y;
     e.turretYaw = lerpAngle(e.turretYaw, turretTarget, smooth(Math.pow(turretSpeed, dt)));
     e.model.turretGroup.rotation.y = e.turretYaw;
+
 
     if (e.model.hpBar.visible) {
       const ratio = clamp(e.hp / e.maxHp, 0, 1);
@@ -1166,6 +1289,7 @@ function updateEnemies(dt) {
       e.model.hpFg.position.x = -(1 - ratio) * 1.5;
       e.model.hpBar.lookAt(camera.position);
     }
+
 
     e.reload -= dt;
     if (e.reload <= 0 && dist < e.stats.range && player.alive) {
@@ -1180,6 +1304,7 @@ function updateEnemies(dt) {
   }
 }
 
+
 /* ======================================================================
    ACTUALIZACIÓN: PROYECTILES
    ====================================================================== */
@@ -1189,8 +1314,10 @@ function updateShells(dt) {
     s.mesh.position.addScaledVector(s.dir, s.speed * dt);
     s.life -= dt;
 
+
     let hit = false;
     const sp = s.mesh.position;
+
 
     if (s.owner === 'player') {
       for (const e of enemies) {
@@ -1218,10 +1345,12 @@ function updateShells(dt) {
       }
     }
 
+
     if (!hit && sp.y <= 0.25) {
       spawnExplosion(new THREE.Vector3(sp.x, 0.3, sp.z), 1.4, 0xc9a86a, 2);
       hit = true;
     }
+
 
     if (hit || s.life <= 0) {
       scene.remove(s.mesh);
@@ -1229,6 +1358,7 @@ function updateShells(dt) {
     }
   }
 }
+
 
 /* ======================================================================
    ACTUALIZACIÓN: PARTÍCULAS
@@ -1250,6 +1380,7 @@ function updateParticles(dt) {
   }
 }
 
+
 /* ======================================================================
    STALINIUM
    ====================================================================== */
@@ -1257,8 +1388,10 @@ function spawnPickup() {
   const angle = Math.random() * Math.PI * 2;
   const dist  = rand(28, 55);
 
+
   const x = clamp(player.group.position.x + Math.cos(angle) * dist, -WORLD_RADIUS + 10, WORLD_RADIUS - 10);
   const z = clamp(player.group.position.z + Math.sin(angle) * dist, -WORLD_RADIUS + 10, WORLD_RADIUS - 10);
+
 
   const mesh = new THREE.Mesh(
     new THREE.OctahedronGeometry(0.95, 0),
@@ -1266,11 +1399,13 @@ function spawnPickup() {
   );
   mesh.position.set(x, 1.8, z);
 
+
   const halo = new THREE.Mesh(
     new THREE.SphereGeometry(1.35, 12, 8),
     new THREE.MeshBasicMaterial({ color: 0xffeeaa, transparent: true, opacity: 0.28, depthWrite: false })
   );
   mesh.add(halo);
+
 
   const beam = new THREE.Mesh(
     new THREE.CylinderGeometry(0.55, 0.55, 9, 8),
@@ -1279,9 +1414,11 @@ function spawnPickup() {
   beam.position.y = 4;
   mesh.add(beam);
 
+
   scene.add(mesh);
   pickups.push({ mesh, life: 25 });
 }
+
 
 function updatePickups(dt) {
   if (state === 'playing') {
@@ -1292,12 +1429,14 @@ function updatePickups(dt) {
     }
   }
 
+
   for (let i = pickups.length - 1; i >= 0; i--) {
     const p = pickups[i];
     p.life -= dt;
     p.mesh.rotation.y += dt * 2.4;
     p.mesh.rotation.x += dt * 1.1;
     p.mesh.position.y = 1.8 + Math.sin(performance.now() * 0.004) * 0.4;
+
 
     if (state === 'playing' && player.alive) {
       const dx = p.mesh.position.x - player.group.position.x;
@@ -1315,9 +1454,11 @@ function updatePickups(dt) {
       }
     }
 
+
     if (p.life < 3) {
       p.mesh.material.opacity = 0.3 + Math.abs(Math.sin(performance.now() * 0.008)) * 0.6;
     }
+
 
     if (p.life <= 0) {
       scene.remove(p.mesh);
@@ -1327,23 +1468,28 @@ function updatePickups(dt) {
   }
 }
 
+
 /* ======================================================================
    CÁMARA
    ====================================================================== */
 function updateCamera(dt) {
   if (!player) return;
 
+
   const targetYaw = player.group.rotation.y + player.turretYaw * 0.55;
   camYaw = lerpAngle(camYaw, targetYaw, smooth(Math.pow(0.0008, dt)));
+
 
   const dist = 13.5, height = 6.8;
   const px = player.group.position.x + Math.sin(camYaw) * dist;
   const pz = player.group.position.z + Math.cos(camYaw) * dist;
 
+
   const k = smooth(Math.pow(0.0001, dt));
   camera.position.x += (px - camera.position.x) * k;
   camera.position.z += (pz - camera.position.z) * k;
   camera.position.y += (height - camera.position.y) * k;
+
 
   if (camShake > 0) {
     camShake = Math.max(0, camShake - dt * 2.4);
@@ -1353,6 +1499,7 @@ function updateCamera(dt) {
     camera.position.z += (Math.random() - 0.5) * s;
   }
 
+
   camera.lookAt(
     player.group.position.x,
     player.group.position.y + 2.6,
@@ -1360,24 +1507,29 @@ function updateCamera(dt) {
   );
 }
 
+
 /* ======================================================================
    RETÍCULA
    ====================================================================== */
 const reticleEl = document.getElementById('reticle');
 let reticleLock = false;
 
+
 function updateReticle() {
   if (!player || !player.alive) { reticleEl.style.display = 'none'; return; }
   reticleEl.style.display = 'block';
+
 
   const { dir, target } = computeAimDir();
   const p = new THREE.Vector3();
   player.turretGroup.getWorldPosition(p);
   p.addScaledVector(dir, target ? p.distanceTo(target.group.position) : 80);
 
+
   const proj = p.clone().project(camera);
   reticleEl.style.left = (proj.x * 0.5 + 0.5) * window.innerWidth + 'px';
   reticleEl.style.top  = (-proj.y * 0.5 + 0.5) * window.innerHeight + 'px';
+
 
   const lock = !!target;
   if (lock !== reticleLock) {
@@ -1385,6 +1537,7 @@ function updateReticle() {
     reticleEl.classList.toggle('lock', lock);
   }
 }
+
 
 /* ======================================================================
    HUD
@@ -1397,6 +1550,7 @@ const reloadEl   = document.getElementById('reloadbar');
 const fireBtnEl  = document.getElementById('fire');
 const msgEl      = document.getElementById('msg');
 let msgTimer = 0;
+
 
 function updateHUD() {
   const ratio = clamp(player.hp / player.maxHp, 0, 1);
@@ -1411,17 +1565,20 @@ function updateHUD() {
   diffLabelEl.textContent = diffCfg().label.toUpperCase();
 }
 
+
 function updateReloadBar() {
   const r = player ? clamp(1 - player.reload / player.reloadTime, 0, 1) : 1;
   reloadEl.style.width = (r * 100) + '%';
   fireBtnEl.classList.toggle('cool', r < 1);
 }
 
+
 function showMessage(text, duration) {
   msgEl.textContent = text;
   msgEl.classList.add('show');
   msgTimer = duration / 1000;
 }
+
 
 /* ======================================================================
    PANTALLA DE DIFICULTAD
@@ -1439,12 +1596,14 @@ function buildDifficultyScreen() {
   });
 }
 
+
 function selectDifficulty(level) {
   currentDifficulty = level;
   document.getElementById('difficultyScreen').classList.add('hidden');
   state = 'intro';
   playIntro(() => { resetGame(); });
 }
+
 
 function showDifficultyScreen() {
   document.getElementById('startScreen').classList.add('hidden');
@@ -1455,6 +1614,7 @@ function showDifficultyScreen() {
   state = 'menu';
 }
 
+
 /* ======================================================================
    INTRO
    ====================================================================== */
@@ -1463,6 +1623,7 @@ function playIntro(callback) {
   const textEl  = document.getElementById('introText');
   textEl.innerHTML = '';
   introEl.classList.remove('hidden');
+
 
   const lines = [
     { text: 'Estamos en 1943.', delay: 1400, hero: true },
@@ -1476,6 +1637,7 @@ function playIntro(callback) {
     { text: '', delay: 400 },
     { text: 'Camarada, ¡por la Madre Patria!', delay: 1600, hero: true }
   ];
+
 
   let i = 0;
   function nextLine() {
@@ -1500,8 +1662,10 @@ function playIntro(callback) {
     setTimeout(nextLine, line.delay);
   }
 
+
   nextLine();
 }
+
 
 /* ======================================================================
    ENTRADA TÁCTIL
@@ -1511,19 +1675,23 @@ const knobEl  = document.getElementById('joyknob');
 const fireRect = () => fireBtnEl.getBoundingClientRect();
 const activeTouches = new Map();
 
+
 function onTouchStart(e) {
   if (state !== 'playing') return;
   e.preventDefault();
 
+
   for (const t of e.changedTouches) {
     const x = t.clientX, y = t.clientY;
     const fr = fireRect();
+
 
     if (x >= fr.left && x <= fr.right && y >= fr.top && y <= fr.bottom) {
       fireHeld = true;
       activeTouches.set(t.identifier, { type: 'fire' });
       continue;
     }
+
 
     if (x < window.innerWidth * 0.45) {
       joy.active = true;
@@ -1541,13 +1709,16 @@ function onTouchStart(e) {
   }
 }
 
+
 function onTouchMove(e) {
   if (state !== 'playing') return;
   e.preventDefault();
 
+
   for (const t of e.changedTouches) {
     const rec = activeTouches.get(t.identifier);
     if (!rec) continue;
+
 
     if (rec.type === 'joy') {
       let dx = t.clientX - joy.ox;
@@ -1566,14 +1737,17 @@ function onTouchMove(e) {
   }
 }
 
+
 function onTouchEnd(e) {
   if (state !== 'playing') return;
   e.preventDefault();
+
 
   for (const t of e.changedTouches) {
     const rec = activeTouches.get(t.identifier);
     if (!rec) continue;
     activeTouches.delete(t.identifier);
+
 
     if (rec.type === 'joy') {
       joy.active = false;
@@ -1585,6 +1759,7 @@ function onTouchEnd(e) {
   }
 }
 
+
 function setupInput() {
   document.addEventListener('touchstart',  onTouchStart, { passive: false });
   document.addEventListener('touchmove',   onTouchMove,  { passive: false });
@@ -1592,6 +1767,7 @@ function setupInput() {
   document.addEventListener('touchcancel', onTouchEnd,   { passive: false });
   renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
 }
+
 
 /* ======================================================================
    BUCLE PRINCIPAL
@@ -1607,6 +1783,7 @@ function update(dt) {
     updateReticle();
     updateReloadBar();
 
+
     if (waveTimer > 0) {
       waveTimer -= dt;
       if (waveTimer <= 0 && wave < 10) {
@@ -1616,9 +1793,11 @@ function update(dt) {
       }
     }
 
+
     if (enemies.length === 0 && waveTimer <= 0 && player.alive && wave < 10) {
       waveTimer = 2.6;
     }
+
 
   } else if (state === 'dead') {
     updateParticles(dt);
@@ -1633,11 +1812,13 @@ function update(dt) {
     camera.lookAt(0, 2, 0);
   }
 
+
   if (msgTimer > 0) {
     msgTimer -= dt;
     if (msgTimer <= 0) msgEl.classList.remove('show');
   }
 }
+
 
 function animate() {
   requestAnimationFrame(animate);
@@ -1645,6 +1826,7 @@ function animate() {
   update(dt);
   renderer.render(scene, camera);
 }
+
 
 /* ======================================================================
    INICIO / REINICIO
@@ -1666,15 +1848,19 @@ function resetGame() {
   }
   pickups.length = 0;
 
+
   if (player) scene.remove(player.group);
 
+
   createPlayer();
+
 
   score = 0;
   wave = 0;
   waveTimer = 0;
   camShake = 0;
   pickupTimer = 10;
+
 
   fireHeld = false;
   joy.active = false;
@@ -1683,13 +1869,17 @@ function resetGame() {
   activeTouches.clear();
   reticleEl.style.display = 'none';
 
+
   state = 'playing';
+
 
   updateHUD();
   updateReloadBar();
 
+
   setTimeout(() => { if (state === 'playing') startWave(1); }, 700);
 }
+
 
 function boot() {
   initScene();
@@ -1699,11 +1889,13 @@ function boot() {
   updateHUD();
   animate();
 
+
   document.getElementById('startBtn').addEventListener('click', () => {
     document.getElementById('startScreen').classList.add('hidden');
     document.getElementById('difficultyScreen').classList.remove('hidden');
     state = 'menu';
   });
+
 
   document.getElementById('restartBtn').addEventListener('click', () => {
     document.getElementById('deadScreen').classList.add('hidden');
@@ -1711,12 +1903,14 @@ function boot() {
   });
   document.getElementById('deadChangeDiffBtn').addEventListener('click', showDifficultyScreen);
 
+
   document.getElementById('victoryBtn').addEventListener('click', () => {
     document.getElementById('victoryScreen').classList.add('hidden');
     resetGame();
   });
   document.getElementById('victoryChangeDiffBtn').addEventListener('click', showDifficultyScreen);
 }
+
 
 boot();
 </script>
